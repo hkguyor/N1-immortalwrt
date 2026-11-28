@@ -3,13 +3,13 @@
 固件僅包含默認皮膚以及下列 luci-app：<br>
 [luci-app-amlogic](https://github.com/ophub/luci-app-amlogic)：系統更新、文件傳輸、CPU 調頻等<br>
 luci-app-homeproxy<br>
-luci-app-openclash<br>
-luci-app-ttyd<br>
-luci-app-vlmcsd<br>
 [luci-app-honk](https://github.com/daeuniverse/honk)：基於eBPF分流的代理工具，集mihomo、sing-box、dae優點於一身。<br>
+luci-app-openclash<br>
 [luci-app-passwall](https://github.com/Openwrt-Passwall/openwrt-passwall)：傳統代理工具。內存占用稍低、簡單易用。<br>
 [luci-app-podman](https://github.com/Zerogiven-OpenWRT-Packages/luci-app-podman)：容器管理<br>
-luci-app-samba4：存儲共享
+luci-app-samba4：存儲共享<br>
+luci-app-ttyd<br>
+luci-app-vlmcsd
 
 ***
 # 致謝
