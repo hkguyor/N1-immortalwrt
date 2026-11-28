@@ -66,7 +66,7 @@ jobs:
           kernel_usage: flippy
           openwrt_kernel: 6.12.y
           openwrt_size: 256/1024
-          builder_name: nantayo
+          builder_name: hkguy
           openwrt_files: armsr/armv8/N1/files
 
       - name: Upload firmware to release
