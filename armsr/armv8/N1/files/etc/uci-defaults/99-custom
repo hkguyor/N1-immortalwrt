@@ -3,17 +3,21 @@
 uci set system.@system[0].hostname='NoneWrt'
 uci commit system
 
-uci set network.lan.ipaddr='192.168.50.99'  
-uci set network.lan.gateway='192.168.50.1'   
+uci -q del network.lan.ipaddr
+uci add_list network.lan.ipaddr='192.168.50.99/24'
+uci -q del network.lan.netmask
+uci set network.lan.gateway='192.168.50.1'
+uci -q del network.lan.dns
 uci add_list network.lan.dns='192.168.50.1'
 uci commit network
 
-uci del dhcp.lan.ra
-uci del dhcp.lan.ra_slaac
-uci del dhcp.lan.ra_flags
-uci del dhcp.lan.max_preferred_lifetime
-uci del dhcp.lan.max_valid_lifetime
 uci set dhcp.lan.ignore='1'
+uci set dhcp.lan.ra='disabled'
+uci set dhcp.lan.dhcpv6='disabled'
+uci -q del dhcp.lan.ra_slaac
+uci -q del dhcp.lan.ra_flags
+uci -q del dhcp.lan.max_preferred_lifetime
+uci -q del dhcp.lan.max_valid_lifetime
 uci commit dhcp
 
 exit 0
