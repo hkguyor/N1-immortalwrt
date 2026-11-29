@@ -55,6 +55,7 @@ jobs:
       - name: Compile N1 firmware
         working-directory: ./openwrt
         run: |
+          make package/feeds/packages/honk/compile V=s || true
           make -j$(( $(nproc) + 1 )) || make -j1 V=s
 
       - name: Package N1 firmware
