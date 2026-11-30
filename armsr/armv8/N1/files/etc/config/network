@@ -9,6 +9,7 @@ config interface 'lan'
 	option device 'eth0'
 	option ipaddr '192.168.50.99/24'
 	option gateway '192.168.50.1'
+	option dns '192.168.50.1'
 	option multipath 'off'
 	option delegate '0'
 
