@@ -45,6 +45,18 @@ jobs:
           [ -n "$HONK_VER" ] || { echo 'workflow: failed to parse HONK_VER from honk Makefile'; exit 1; }
           rm -rf feeds/packages/net/honk/src
           git clone --recurse-submodules --branch "v${HONK_VER}" --depth=1 https://github.com/daeuniverse/honk feeds/packages/net/honk/src || git clone --recurse-submodules --depth=1 https://github.com/daeuniverse/honk feeds/packages/net/honk/src
+          if [ -d feeds/packages/net/honk/src ] && command -v cargo >/dev/null 2>&1; then
+            (
+              cd feeds/packages/net/honk/src
+              cargo update aya@0.16.0 --precise 0.15.0 || true
+              cargo update aya-build@0.2.1 --precise 0.2.0 || true
+              cargo update aya-ebpf-bindings@0.3.0 --precise 0.2.0 || true
+              cargo update aya-ebpf-cty@0.4.0 --precise 0.3.0 || true
+              cargo update aya-log@0.4.0 --precise 0.3.0 || true
+              cargo update aya-log-common@0.3.0 --precise 0.2.0 || true
+              cargo update aya-obj@0.6.0 --precise 0.5.0 || true
+            )
+          fi
 
       - name: Load N1 custom config
         run: |
