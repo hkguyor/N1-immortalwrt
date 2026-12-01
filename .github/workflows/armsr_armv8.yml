@@ -41,7 +41,7 @@ jobs:
           bash $GITHUB_WORKSPACE/armsr/armv8/diy/diy.sh
           ./scripts/feeds update -a
           ./scripts/feeds install -a
-          HONK_VER=$(grep -m1 -E '^(PKG_VERSION|HONK_VERSION):=' feeds/packages/net/honk/Makefile | sed -E 's/.*:= *//; s/[[:space:]]//g')
+                    HONK_VER=$(grep -E '^(PKG_VERSION|HONK_VERSION):=' feeds/packages/net/honk/Makefile | grep -oE '[0-9]+\.[0-9]+\.[0-9]+(_beta[0-9]+)?' | head -n1)
           [ -n "$HONK_VER" ] || { echo 'workflow: failed to parse HONK_VER from honk Makefile'; exit 1; }
           HONK_TAG="v$(echo "$HONK_VER" | sed -E 's/_/-/; s/beta([0-9]+)/beta.\1/')"
           echo "HONK_VER=$HONK_VER HONK_TAG=$HONK_TAG"
