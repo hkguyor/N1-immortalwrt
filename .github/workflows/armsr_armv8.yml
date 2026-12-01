@@ -43,20 +43,20 @@ jobs:
           ./scripts/feeds install -a
           HONK_VER=$(grep -m1 -E '^(PKG_VERSION|HONK_VERSION):=' feeds/packages/net/honk/Makefile | sed -E 's/.*:= *//; s/[[:space:]]//g')
           [ -n "$HONK_VER" ] || { echo 'workflow: failed to parse HONK_VER from honk Makefile'; exit 1; }
+          HONK_TAG="v$(echo "$HONK_VER" | sed -E 's/_/-/; s/beta([0-9]+)/beta.\1/')"
+          echo "HONK_VER=$HONK_VER HONK_TAG=$HONK_TAG"
           rm -rf feeds/packages/net/honk/src
-          git clone --recurse-submodules --branch "v${HONK_VER}" --depth=1 https://github.com/daeuniverse/honk feeds/packages/net/honk/src || git clone --recurse-submodules --depth=1 https://github.com/daeuniverse/honk feeds/packages/net/honk/src
-          if [ -d feeds/packages/net/honk/src ] && command -v cargo >/dev/null 2>&1; then
-            (
-              cd feeds/packages/net/honk/src
-              cargo update aya@0.16.0 --precise 0.15.0 || true
-              cargo update aya-build@0.2.1 --precise 0.2.0 || true
-              cargo update aya-ebpf-bindings@0.3.0 --precise 0.2.0 || true
-              cargo update aya-ebpf-cty@0.4.0 --precise 0.3.0 || true
-              cargo update aya-log@0.4.0 --precise 0.3.0 || true
-              cargo update aya-log-common@0.3.0 --precise 0.2.0 || true
-              cargo update aya-obj@0.6.0 --precise 0.5.0 || true
-            )
-          fi
+          git clone --recurse-submodules --branch "$HONK_TAG" --depth=1 https://github.com/daeuniverse/honk feeds/packages/net/honk/src
+          grep -rn 'aya' feeds/packages/net/honk/src/Cargo.toml | head -n 20
+          sed -i -E 's/aya *= *"0\.16[^"]*"/aya = "=0.15.0"/' feeds/packages/net/honk/src/Cargo.toml
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cargo
+          (
+            cd feeds/packages/net/honk/src
+            cargo update
+            echo "=== check aya version in Cargo.lock ==="
+            grep -A1 'name = "aya"' Cargo.lock | head -n 20
+          )
 
       - name: Load N1 custom config
         run: |
