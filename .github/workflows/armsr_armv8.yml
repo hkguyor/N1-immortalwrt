@@ -48,6 +48,13 @@ jobs:
           rm -rf feeds/packages/net/honk/src
           git clone --recurse-submodules --branch "$HONK_TAG" --depth=1 https://github.com/daeuniverse/honk feeds/packages/net/honk/src
 
+      - name: Debug rust host-compile only
+        working-directory: ./openwrt
+        run: |
+          make package/feeds/packages/rust/host-compile V=s 2>&1 | tee /tmp/rust-host.log || true
+          echo "=== tail 200 ==="
+          tail -n 200 /tmp/rust-host.log
+
       - name: Load N1 custom config
         run: |
           mv armsr/armv8/N1/.config openwrt/.config
