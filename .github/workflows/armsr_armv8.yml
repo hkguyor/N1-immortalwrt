@@ -41,22 +41,6 @@ jobs:
           bash $GITHUB_WORKSPACE/armsr/armv8/diy/diy.sh
           ./scripts/feeds update -a
           ./scripts/feeds install -a
-          HONK_VER=$(grep -E '^(PKG_VERSION|HONK_VERSION):=' feeds/packages/net/honk/Makefile | grep -oE '[0-9]+\.[0-9]+\.[0-9]+(_beta[0-9]+)?' | head -n1)
-          [ -n "$HONK_VER" ] || { echo 'workflow: failed to parse HONK_VER from honk Makefile'; exit 1; }
-          HONK_TAG="v$(echo "$HONK_VER" | sed -E 's/_/-/; s/beta([0-9]+)/beta.\1/')"
-          echo "HONK_VER=$HONK_VER HONK_TAG=$HONK_TAG"
-          rm -rf feeds/packages/net/honk/src
-          git clone --recurse-submodules --branch "$HONK_TAG" --depth=1 https://github.com/daeuniverse/honk feeds/packages/net/honk/src
-          grep -rn 'aya' feeds/packages/net/honk/src/Cargo.toml | head -n 20
-          sed -i -E 's/aya *= *"0\.16[^"]*"/aya = "=0.15.0"/' feeds/packages/net/honk/src/Cargo.toml
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq cargo
-          (
-            cd feeds/packages/net/honk/src
-            cargo update
-            echo "=== check aya version in Cargo.lock ==="
-            grep -A1 'name = "aya"' Cargo.lock | head -n 20
-          )
 
       - name: Load N1 custom config
         run: |
