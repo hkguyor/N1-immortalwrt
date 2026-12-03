@@ -41,9 +41,6 @@ jobs:
           bash $GITHUB_WORKSPACE/armsr/armv8/diy/diy.sh
           ./scripts/feeds update -a
           ./scripts/feeds install -a
-          rm -rf feeds/packages/net/honk/src
-          git clone --recurse-submodules --branch "v0.1.0-beta.6" --depth=1 https://github.com/daeuniverse/honk feeds/packages/net/honk/src
-          sed -i -E 's/^PKG_VERSION:=.*/PKG_VERSION:=0.1.0_beta6/' feeds/packages/net/honk/Makefile
 
       - name: Load N1 custom config
         run: |
@@ -67,7 +64,7 @@ jobs:
           openwrt_board: s905d
           kernel_repo: nantayo/My-Kernel
           kernel_usage: flippy
-          openwrt_kernel: 6.12.y
+          openwrt_kernel: 6.12.y_6.18.y
           openwrt_size: 256/1024
           builder_name: hkguyor
           openwrt_files: armsr/armv8/N1/files
