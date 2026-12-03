@@ -1,0 +1,46 @@
+#!/bin/sh
+cat > /etc/auto-install.sh <<'EOS'
+#!/bin/sh
+exec 9>/tmp/auto-install.lock
+flock -n 9 || exit 0
+exec >>/tmp/auto-install.log 2>&1
+echo "=== auto-install start $(date) ==="
+OK=0
+for i in $(seq 1 24); do
+  ping -c1 -W2 223.5.5.5 >/dev/null 2>&1 && { OK=1; break; }
+  sleep 5
+done
+if [ "$OK" = "0" ]; then
+  echo "no network, keep script, retry next boot"
+  exit 1
+fi
+apk update || { echo "apk update failed, retry next boot"; exit 1; }
+apk add jq btrfs-progs || exit 1
+curl -fsSL ophub.org/luci-app-amlogic -o /tmp/amlogic.sh || { echo "amlogic download failed"; exit 1; }
+bash /tmp/amlogic.sh || { echo "amlogic install failed"; exit 1; }
+wget -O /etc/apk/keys/daeuniverse.pem https://openwrt.daeuniverse.org/public-key.pem || { echo "daeuniverse key failed"; exit 1; }
+. /etc/openwrt_release
+FEED=https://openwrt.daeuniverse.org/$(echo "$DISTRIB_RELEASE" | cut -d. -f1-2)
+echo "@daeuniverse $FEED/packages/$DISTRIB_ARCH/packages.adb" > /etc/apk/repositories.d/daeuniverse.list
+apk update || exit 1
+apk add honk@daeuniverse luci-app-honk@daeuniverse || { echo "honk install failed"; exit 1; }
+if [ -f /etc/honk/config.dae ]; then
+  sed -i 's/br-lan/eth0/g' /etc/honk/config.dae
+  sed -i "s|local: .*|alidns: 'udp://223.5.5.5:53'|" /etc/honk/config.dae
+  sed -i "/alidns:/a \\        googledns: 'udp://8.8.8.8:53'" /etc/honk/config.dae
+  sed -i "s|fallback: local|fallback: googledns|" /etc/honk/config.dae
+  sed -i "/fallback: googledns/i \\            qname(geosite:cn) -> alidns" /etc/honk/config.dae
+  /etc/init.d/honk restart || true
+fi
+wget -O /etc/apk/keys/gunanovo@github.io.pub https://gunanovo.github.io/openwrt-tailscale/key-build.rsa.pub || { echo "tailscale key failed"; exit 1; }
+grep -q "gunanovo.github.io/openwrt-tailscale" /etc/apk/repositories.d/customfeeds.list 2>/dev/null || echo "https://gunanovo.github.io/openwrt-tailscale/$(cat /etc/apk/arch)/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
+apk update || exit 1
+apk add tailscale || { echo "tailscale install failed"; exit 1; }
+echo "=== auto-install done $(date) ==="
+sed -i '/auto-install.sh/d' /etc/rc.local
+rm -f /etc/auto-install.sh /tmp/auto-install.lock /tmp/amlogic.sh
+EOS
+chmod +x /etc/auto-install.sh
+grep -q "auto-install.sh" /etc/rc.local || sed -i '/exit 0/i /etc/auto-install.sh &' /etc/rc.local
+rm -f /etc/uci-defaults/99-auto-install
+exit 0
