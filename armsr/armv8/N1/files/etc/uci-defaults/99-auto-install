@@ -15,9 +15,6 @@ if [ "$OK" = "0" ]; then
   exit 1
 fi
 apk update || { echo "apk update failed, retry next boot"; exit 1; }
-apk add jq btrfs-progs || exit 1
-curl -fsSL ophub.org/luci-app-amlogic -o /tmp/amlogic.sh || { echo "amlogic download failed"; exit 1; }
-bash /tmp/amlogic.sh || { echo "amlogic install failed"; exit 1; }
 wget -O /etc/apk/keys/daeuniverse.pem https://openwrt.daeuniverse.org/public-key.pem || { echo "daeuniverse key failed"; exit 1; }
 . /etc/openwrt_release
 FEED=https://openwrt.daeuniverse.org/$(echo "$DISTRIB_RELEASE" | cut -d. -f1-2)
@@ -38,7 +35,7 @@ apk update || exit 1
 apk add tailscale || { echo "tailscale install failed"; exit 1; }
 echo "=== auto-install done $(date) ==="
 sed -i '/auto-install.sh/d' /etc/rc.local
-rm -f /etc/auto-install.sh /tmp/auto-install.lock /tmp/amlogic.sh
+rm -f /etc/auto-install.sh /tmp/auto-install.lock
 EOS
 chmod +x /etc/auto-install.sh
 grep -q "auto-install.sh" /etc/rc.local || sed -i '/exit 0/i /etc/auto-install.sh &' /etc/rc.local
