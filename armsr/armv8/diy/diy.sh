@@ -13,11 +13,7 @@ cp -rf clone/amlogic/luci-app-amlogic clone/honkpkg/luci-app-honk clone/passwall
 cp -rf clone/honkpkg/luci-lib-daeuniverse feeds/luci/libs/
 cp -rf clone/honkpkg/honk clone/honkpkg/vmlinux-btf-builtin feeds/packages/net/
 sed -i '/luci-app-attendedsysupgrade/d' feeds/luci/collections/luci/Makefile
-# Rust 1.96 不支援 aya 0.15 / 0.16，必須升級到 1.98
-sed -i -E 's/^PKG_VERSION:=.*/PKG_VERSION:=1.98.0/' feeds/packages/lang/rust/Makefile
-sed -i -E 's/^PKG_HASH:=.*/PKG_HASH:=skip/' feeds/packages/lang/rust/Makefile
-# 1.98 先嘗試用 CI 預編譯 LLVM，避免本地編譯 LLVM 耗時過長
-sed -i 's/--set=llvm.download-ci-llvm=false/--set=llvm.download-ci-llvm=true/' feeds/packages/lang/rust/Makefile
+sed -i 's/--set=llvm.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' feeds/packages/lang/rust/Makefile
 grep -E '^(PKG_VERSION|PKG_HASH):=' feeds/packages/lang/rust/Makefile
 
 # Clean packages
