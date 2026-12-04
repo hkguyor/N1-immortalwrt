@@ -12,7 +12,6 @@
 - `luci-app-argon-config`
 - [`luci-app-amlogic`](https://github.com/ophub/luci-app-amlogic)：系統更新、文件傳輸、CPU 調頻等<br>
 - `luci-app-homeproxy`<br>
-- [`luci-app-honk`](https://github.com/daeuniverse/honk)：基於eBPF分流的代理工具，集mihomo、sing-box、dae優點於一身。<br>
 - `luci-app-openclash`<br>
 - [`luci-app-passwall`](https://github.com/Openwrt-Passwall/openwrt-passwall)：傳統代理工具。內存占用稍低、簡單易用。<br>
 - [`luci-app-podman`](https://github.com/Zerogiven-OpenWRT-Packages/luci-app-podman)：容器管理<br>
@@ -24,7 +23,7 @@
 
 第一次開機請連接網絡確保可正常 `上網` ，後台自動下載安裝（請等待幾分鐘）：
 
-- N1：`luci-app-amlogic` + `honk` + `luci-app-honk` + `tailscale`
+- N1：`honk` + `luci-app-honk` + `tailscale`
 
 ## 可選
 
