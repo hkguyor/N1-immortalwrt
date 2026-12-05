@@ -28,11 +28,28 @@ case "$KVER" in
       apk update || exit 1
       apk add honk@daeuniverse luci-app-honk@daeuniverse || { echo "honk install failed"; exit 1; }
       if [ -f /etc/honk/config.dae ]; then
+        # 備份原始設定
+        cp /etc/honk/config.dae /etc/honk/config.dae.bak
+
+        # 介面替換（N1 / OECT 都是 eth0）
         sed -i 's/br-lan/eth0/g' /etc/honk/config.dae
+
+        # DNS 相關調整
+        # 1. 把原本的 local: 改成 alidns
         sed -i "s|local: .*|alidns: 'udp://223.5.5.5:53'|" /etc/honk/config.dae
-        sed -i "/alidns:/a \\        googledns: 'udp://8.8.8.8:53'" /etc/honk/config.dae
+
+        # 2. 在 alidns 後面加上 googledns（如果還沒有的話）
+        if ! grep -q "googledns:" /etc/honk/config.dae; then
+          sed -i "/alidns:/a\\        googledns: 'udp://8.8.8.8:53'" /etc/honk/config.dae
+        fi
+
+        # 3. 修改 fallback
         sed -i "s|fallback: local|fallback: googledns|" /etc/honk/config.dae
-        sed -i "/fallback: googledns/i \\            qname(geosite:cn) -> alidns" /etc/honk/config.dae
+
+        # 4. 加入 geosite:cn 分流規則（避免重複插入）
+        if ! grep -q "qname(geosite:cn) -> alidns" /etc/honk/config.dae; then
+          sed -i "/fallback: googledns/i\\            qname(geosite:cn) -> alidns" /etc/honk/config.dae
+        fi
       fi
       /etc/init.d/honk disable || true
       /etc/init.d/honk stop || true
