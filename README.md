@@ -11,12 +11,12 @@
 ## 固件包含下列 luci-app：<br>
 
 - `luci-app-argon-config`<br>
-- [`luci-app-amlogic`](https://github.com/ophub/luci-app-amlogic)：系統更新、文件傳輸、CPU 調頻等<br>
+- [`luci-app-amlogic`](https://github.com/ophub/luci-app-amlogic)<br>
 - `luci-app-homeproxy`<br>
 - `luci-app-openclash`<br>
-- [`luci-app-passwall`](https://github.com/Openwrt-Passwall/openwrt-passwall)：傳統代理工具。內存占用稍低、簡單易用。<br>
-- [`luci-app-podman`](https://github.com/Zerogiven-OpenWRT-Packages/luci-app-podman)：容器管理<br>
-- `luci-app-samba4`：存儲共享<br>
+- [`luci-app-passwall`](https://github.com/Openwrt-Passwall/openwrt-passwall)<br>
+- [`luci-app-podman`](https://github.com/Zerogiven-OpenWRT-Packages/luci-app-podman)<br>
+- `luci-app-samba4`<br>
 - `luci-app-ttyd`<br>
 - `luci-app-vlmcsd`<br>
 
