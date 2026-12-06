@@ -1,0 +1,92 @@
+#!/bin/sh
+cat > /etc/auto-install.sh <<'EOS'
+#!/bin/sh
+exec 9>/tmp/auto-install.lock
+flock -n 9 || exit 0
+exec >>/tmp/auto-install.log 2>&1
+echo "=== auto-install start $(date) ==="
+
+OK=0
+for i in $(seq 1 24); do
+  ping -c1 -W2 223.5.5.5 >/dev/null 2>&1 && { OK=1; break; }
+  sleep 5
+done
+if [ "$OK" = "0" ]; then
+  echo "no network, keep script, retry next boot"
+  exit 1
+fi
+
+# 暫時移除有問題的 video 源（不影響使用）
+sed -i '/\/video\//d' /etc/apk/repositories.d/*.list 2>/dev/null || true
+
+# 更抗失敗的 apk update
+apk update 2>&1 | tee /tmp/apk-update.log || true
+PKG_COUNT=$(apk list 2>/dev/null | wc -l)
+if [ "$PKG_COUNT" -lt 5000 ]; then
+  echo "apk update critically failed (only $PKG_COUNT packages), retry next boot"
+  exit 1
+fi
+echo "apk update ok, packages available: $PKG_COUNT"
+
+apk add jq btrfs-progs || exit 1
+
+KVER=$(uname -r)
+case "$KVER" in
+  6.12*|6.18*)
+    if [ -f /sys/kernel/btf/vmlinux ]; then
+      echo "BTF found $KVER, install honk"
+      wget -O /etc/apk/keys/daeuniverse.pem https://openwrt.daeuniverse.org/public-key.pem || { echo "daeuniverse key failed"; exit 1; }
+      . /etc/openwrt_release
+      FEED=https://openwrt.daeuniverse.org/$(echo "$DISTRIB_RELEASE" | cut -d. -f1-2)
+      echo "@daeuniverse $FEED/packages/$DISTRIB_ARCH/packages.adb" > /etc/apk/repositories.d/daeuniverse.list
+      apk update || exit 1
+      apk add honk@daeuniverse luci-app-honk@daeuniverse || { echo "honk install failed"; exit 1; }
+      if [ -f /etc/honk/config.dae ]; then
+        # 備份原始設定
+        cp /etc/honk/config.dae /etc/honk/config.dae.bak
+
+        # 介面替換（N1 / OECT 都是 eth0）
+        sed -i 's/br-lan/eth0/g' /etc/honk/config.dae
+
+        # DNS 相關調整
+        # 1. 把原本的 local: 改成 alidns
+        sed -i "s|local: .*|alidns: 'udp://223.5.5.5:53'|" /etc/honk/config.dae
+
+        # 2. 在 alidns 後面加上 googledns（如果還沒有的話）
+        if ! grep -q "googledns:" /etc/honk/config.dae; then
+          sed -i "/alidns:/a\\        googledns: 'udp://8.8.8.8:53'" /etc/honk/config.dae
+        fi
+
+        # 3. 修改 fallback
+        sed -i "s|fallback: local|fallback: googledns|" /etc/honk/config.dae
+
+        # 4. 加入 geosite:cn 分流規則（避免重複插入）
+        if ! grep -q "qname(geosite:cn) -> alidns" /etc/honk/config.dae; then
+          sed -i "/fallback: googledns/i\\            qname(geosite:cn) -> alidns" /etc/honk/config.dae
+        fi
+      fi
+      /etc/init.d/honk disable || true
+      /etc/init.d/honk stop || true
+      echo "honk installed but disabled by default"
+    else
+      echo "no BTF $KVER, skip honk"
+    fi
+    ;;
+  *)
+    echo "kernel $KVER too old, skip honk"
+    ;;
+esac
+
+wget -O /etc/apk/keys/gunanovo@github.io.pub https://gunanovo.github.io/openwrt-tailscale/key-build.rsa.pub || { echo "tailscale key failed"; exit 1; }
+grep -q "gunanovo.github.io/openwrt-tailscale" /etc/apk/repositories.d/customfeeds.list 2>/dev/null || echo "https://gunanovo.github.io/openwrt-tailscale/$(cat /etc/apk/arch)/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
+apk update || exit 1
+apk add tailscale || { echo "tailscale install failed"; exit 1; }
+
+echo "=== auto-install done $(date) ==="
+sed -i '/auto-install.sh/d' /etc/rc.local
+rm -f /etc/auto-install.sh /tmp/auto-install.lock
+EOS
+chmod +x /etc/auto-install.sh
+grep -q "auto-install.sh" /etc/rc.local || sed -i '/exit 0/i /etc/auto-install.sh &' /etc/rc.local
+rm -f /etc/uci-defaults/99-auto-install
+exit 0
