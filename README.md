@@ -10,7 +10,7 @@
 
 ## 固件包含下列 luci-app：<br>
 
-- `luci-app-argon-config`<br>
+- [`luci-app-argon-config`](https://github.com/jerrykuku/luci-app-argon-config)<br>
 - [`luci-app-amlogic`](https://github.com/ophub/luci-app-amlogic)<br>
 - `luci-app-homeproxy`<br>
 - `luci-app-openclash`<br>
@@ -24,7 +24,7 @@
 
 第一次開機請連接網絡確保可正常 `上網` ，後台自動下載安裝（請等待幾分鐘）：
 
-- N1：`honk` + `luci-app-honk` + `tailscale`
+- N1：[`honk`](https://github.com/daeuniverse/honk) + [`luci-app-honk`](https://github.com/QiuSimons/luci-app-daeuniverse) + [`tailscale`](https://github.com/GuNanOvO/openwrt-tailscale)
 
 ## 可選
 
