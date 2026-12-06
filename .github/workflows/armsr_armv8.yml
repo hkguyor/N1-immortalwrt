@@ -77,12 +77,42 @@ jobs:
           builder_name: hkguyor
           openwrt_files: armsr/armv8/N1/files
 
+      - name: Rename firmware (加上 25.12)
+        run: |
+          cd ${{ env.PACKAGED_OUTPUTPATH }}
+          for file in *.img.gz; do
+            newname=$(echo "$file" | sed 's/openwrt_/openwrt_25.12_/')
+            mv "$file" "$newname"
+            echo "Renamed: $file → $newname"
+          done
+          ls -lh
+
       - name: Upload firmware to release
         run: |
-          tag="OpenWrt_${{ env.FILE_DATE }}"
-          gh release create $tag --repo ${{ github.repository }} --title "$tag" --notes "$(printf '首次使用建議全新刷寫\n* 基本信息\n默認關閉 DHCP\nIP: 192.168.50.99\n帳戶: root\n密碼: 無')" 2> /dev/null || true
-          gh release upload $tag ${{ env.PACKAGED_OUTPUTPATH }}/*.img.gz --repo ${{ github.repository }} --clobber
+          tag="ImmortalWrt_25.12_${{ env.FILE_DATE }}"
+          
+          NOTES=$(cat << 'EOF'
+## 基本信息
+- DHCP : `關閉`
+- IP : `192.168.50.99`
+- 帳戶 : `root`
+- 密碼 : `無`
+
+> 首次使用建議全新刷寫
+EOF
+)
+          
+          gh release create "$tag" \
+            --repo ${{ github.repository }} \
+            --title "$tag" \
+            --notes "$NOTES" 2>/dev/null || true
+            
+          gh release upload "$tag" ${{ env.PACKAGED_OUTPUTPATH }}/*.img.gz \
+            --repo ${{ github.repository }} \
+            --clobber
 
       - name: Delete old releases
         run: |
-          gh release list --repo ${{ github.repository }} --limit 100 --json tagName --jq '.[].tagName' | tail -n +3 | while read -r tag; do gh release delete "$tag" --repo ${{ github.repository }} --cleanup-tag --yes; done
+          gh release list --repo ${{ github.repository }} --limit 100 --json tagName --jq '.[].tagName' | tail -n +3 | while read -r tag; do
+            gh release delete "$tag" --repo ${{ github.repository }} --cleanup-tag --yes
+          done
