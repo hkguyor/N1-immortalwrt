@@ -38,7 +38,7 @@ case "$KVER" in
       FEED=https://openwrt.daeuniverse.org/$(echo "$DISTRIB_RELEASE" | cut -d. -f1-2)
       echo "@daeuniverse $FEED/packages/$DISTRIB_ARCH/packages.adb" > /etc/apk/repositories.d/daeuniverse.list
       apk update || exit 1
-      apk add honk@daeuniverse luci-app-honk@daeuniverse || { echo "honk install failed"; exit 1; }
+      apk add honk@daeuniverse luci-app-honk@daeuniverse luci-i18n-daeuniverse-zh-cn@daeuniverse || { echo "honk install failed"; exit 1; }
       if [ -f /etc/honk/config.dae ]; then
         cp /etc/honk/config.dae /etc/honk/config.dae.bak
         sed -i 's/br-lan/eth0/g' /etc/honk/config.dae
