@@ -8,7 +8,7 @@ on:
 env:
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   REPO_URL: https://github.com/immortalwrt/immortalwrt
-  REPO_BRANCH: openwrt-25.12
+  REPO_BRANCH: v25.12.2
 
 jobs:
   build:
@@ -23,7 +23,15 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           sudo -E apt-get -qq update > /dev/null
-          sudo -E apt-get -qq install -y $(curl -fsSL https://raw.githubusercontent.com/nantayo/My-Pkg/master/openwrt) > /dev/null
+          sudo -E apt-get -qq install -y \
+            ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
+            bzip2 ccache cmake cpio curl device-tree-compiler flex gawk gcc-multilib g++-multilib \
+            gettext genisoimage git gperf haveged help2man intltool libc6-dev-i386 libelf-dev \
+            libfuse-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev \
+            libncursesw5-dev libpython3-dev libreadline-dev libssl-dev libtool lrzsz mkisofs \
+            msmtp ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip python3-ply \
+            python3-pyelftools python3-setuptools qemu-utils rsync scons squashfs-tools subversion \
+            swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev gh > /dev/null
           sudo mkdir -p /workdir
           sudo chown $USER:$GROUPS /workdir
 
@@ -62,17 +70,17 @@ jobs:
         with:
           openwrt_path: openwrt/bin/targets/armsr/armv8/*rootfs.tar.gz
           openwrt_board: s905d
-          kernel_repo: nantayo/My-Kernel
-          kernel_usage: flippy
-          openwrt_kernel: 6.12.y
+          kernel_repo: ophub/kernel
+          kernel_usage: stable
+          openwrt_kernel: 6.12.y_6.18.y
           openwrt_size: 256/1024
-          builder_name: nantayo
+          builder_name: hkguyor
           openwrt_files: armsr/armv8/N1/files
 
       - name: Upload firmware to release
         run: |
           tag="OpenWrt_${{ env.FILE_DATE }}"
-          gh release create $tag --repo ${{ github.repository }} --title "$tag" --notes "$(printf '首次使用建议全新刷写\n* 基本信息\nIP: 192.168.2.2\n账户: root\n密码: password')" 2> /dev/null || true
+          gh release create $tag --repo ${{ github.repository }} --title "$tag" --notes "$(printf '首次使用建議全新刷寫\n* 基本信息\n默認關閉 DHCP\nIP: 192.168.50.99\n帳戶: root\n密碼: 無')" 2> /dev/null || true
           gh release upload $tag ${{ env.PACKAGED_OUTPUTPATH }}/*.img.gz --repo ${{ github.repository }} --clobber
 
       - name: Delete old releases
