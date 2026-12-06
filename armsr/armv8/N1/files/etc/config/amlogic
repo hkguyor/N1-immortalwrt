@@ -1,7 +1,7 @@
 config amlogic 'config'
 	option enable '1'
 	option menu_armcpu 'yes'
-	option amlogic_firmware_repo 'https://github.com/hkguyor/immortalwrt-ImageBuilder'
+	option amlogic_firmware_repo 'https://github.com/hkguyor/N1-immortalwrt'
 	option amlogic_firmware_tag 'OpenWrt'
 	option amlogic_firmware_suffix '.img.gz'
 	option amlogic_kernel_path 'https://github.com/ophub/kernel'
