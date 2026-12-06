@@ -5,6 +5,7 @@ exec 9>/tmp/auto-install.lock
 flock -n 9 || exit 0
 exec >>/tmp/auto-install.log 2>&1
 echo "=== auto-install start $(date) ==="
+
 OK=0
 for i in $(seq 1 24); do
   ping -c1 -W2 223.5.5.5 >/dev/null 2>&1 && { OK=1; break; }
@@ -14,8 +15,21 @@ if [ "$OK" = "0" ]; then
   echo "no network, keep script, retry next boot"
   exit 1
 fi
-apk update || { echo "apk update failed, retry next boot"; exit 1; }
+
+# 暫時移除有問題的 video 源（不影響使用）
+sed -i '/\/video\//d' /etc/apk/repositories.d/*.list 2>/dev/null || true
+
+# 更抗失敗的 apk update
+apk update 2>&1 | tee /tmp/apk-update.log || true
+PKG_COUNT=$(apk list 2>/dev/null | wc -l)
+if [ "$PKG_COUNT" -lt 5000 ]; then
+  echo "apk update critically failed (only $PKG_COUNT packages), retry next boot"
+  exit 1
+fi
+echo "apk update ok, packages available: $PKG_COUNT"
+
 apk add jq btrfs-progs || exit 1
+
 KVER=$(uname -r)
 case "$KVER" in
   6.12*|6.18*)
@@ -62,10 +76,12 @@ case "$KVER" in
     echo "kernel $KVER too old, skip honk"
     ;;
 esac
+
 wget -O /etc/apk/keys/gunanovo@github.io.pub https://gunanovo.github.io/openwrt-tailscale/key-build.rsa.pub || { echo "tailscale key failed"; exit 1; }
 grep -q "gunanovo.github.io/openwrt-tailscale" /etc/apk/repositories.d/customfeeds.list 2>/dev/null || echo "https://gunanovo.github.io/openwrt-tailscale/$(cat /etc/apk/arch)/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
 apk update || exit 1
 apk add tailscale || { echo "tailscale install failed"; exit 1; }
+
 echo "=== auto-install done $(date) ==="
 sed -i '/auto-install.sh/d' /etc/rc.local
 rm -f /etc/auto-install.sh /tmp/auto-install.lock
