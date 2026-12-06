@@ -91,16 +91,13 @@ jobs:
         run: |
           tag="ImmortalWrt_25.12_${{ env.FILE_DATE }}"
           
-          NOTES=$(cat << 'EOF'
-## 基本信息
-- DHCP : `關閉`
-- IP : `192.168.50.99`
-- 帳戶 : `root`
-- 密碼 : `無`
+          NOTES="## 基本信息
+- DHCP : \`關閉\`
+- IP : \`192.168.50.99\`
+- 帳戶 : \`root\`
+- 密碼 : \`無\`
 
-> 首次使用建議全新刷寫
-EOF
-)
+> 首次使用建議全新刷寫"
           
           gh release create "$tag" \
             --repo ${{ github.repository }} \
