@@ -71,7 +71,7 @@ jobs:
           openwrt_path: openwrt/bin/targets/armsr/armv8/*rootfs.tar.gz
           openwrt_board: s905d
           kernel_repo: ophub/kernel
-          kernel_usage: stable
+          kernel_usage: flippy
           openwrt_kernel: 6.12.y_6.18.y
           openwrt_size: 256/1024
           builder_name: hkguyor
