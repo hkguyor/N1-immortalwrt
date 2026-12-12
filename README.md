@@ -8,7 +8,7 @@
 - 網關 / DNS：`192.168.50.1`
 - DHCP：`關閉`
 
-## 固件包含下列 luci-app：<br>
+## 韌體包含下列套件：<br>
 
 - [`luci-app-argon-config`](https://github.com/jerrykuku/luci-app-argon-config)<br>
 - [`luci-app-amlogic`](https://github.com/ophub/luci-app-amlogic)<br>
